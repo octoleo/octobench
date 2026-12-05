@@ -36,7 +36,11 @@ for name in ("sysbench", "fio", "openssl"):
 PY
 export PATH="$TEST_DIR/bin:$PATH"
 cd "$TEST_DIR/unrelated working directory"
-bash <(cat "$ROOT_DIR/src/octobench")
+if [[ -n ${OCTOBENCH_TEST_SCRIPT:-} ]]; then
+    "$OCTOBENCH_TEST_SCRIPT"
+else
+    bash <(cat "$ROOT_DIR/src/octobench")
+fi
 
 python3 - "$TEST_DIR" <<'PY'
 import json

@@ -49,18 +49,8 @@ if (( EUID != 0 )) && command -v sudo >/dev/null 2>&1; then
     fi
 fi
 if (( ${#missing[@]} )); then
-    printf 'Installing required benchmark tools: %s\n' "${missing[*]}"
-    command -v apt-get >/dev/null 2>&1 || {
-        printf 'Automatic dependencies require Ubuntu/Debian and apt-get.\n' >&2
-        exit 2
-    }
-    install_privilege=()
-    if (( EUID != 0 )); then
-        command -v sudo >/dev/null 2>&1 || { printf 'sudo is needed to install missing tools.\n' >&2; exit 2; }
-        install_privilege=(sudo)
-    fi
-    "${install_privilege[@]}" apt-get update
-    "${install_privilege[@]}" apt-get install -y jq sysbench fio openssl pciutils usbutils dmidecode lm-sensors rsync xdg-user-dirs util-linux coreutils
+    printf 'Required tools missing: %s\n' "${missing[*]}" >&2
+    exit 2
 fi
 for program in "${required[@]}"; do
     command -v "$program" >/dev/null 2>&1 || { printf 'Required tool missing: %s\n' "$program" >&2; exit 2; }

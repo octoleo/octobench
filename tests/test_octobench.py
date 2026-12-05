@@ -217,16 +217,14 @@ class StandaloneTests(unittest.TestCase):
         self.assertFalse([call for call in fixture.commands() if call["tool"] == "apt-get"])
         fixture.assert_untouched(self)
 
-    def test_missing_tools_are_installed_automatically_without_real_package_changes(self):
+    def test_missing_tools_are_reported_without_installing_packages(self):
         fixture = self.fixture(missing=("sysbench", "fio"))
         result = fixture.run()
-        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-        apt_calls = [command["args"] for command in fixture.commands() if command["tool"] == "apt-get"]
-        self.assertTrue(any("update" in args for args in apt_calls), apt_calls)
-        install = next((args for args in apt_calls if "install" in args), [])
-        self.assertIn("sysbench", install)
-        self.assertIn("fio", install)
-        self.assertEqual(len(fixture.reports()), 1)
+        self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
+        self.assertIn("sysbench", result.stderr)
+        self.assertIn("fio", result.stderr)
+        self.assertFalse([command for command in fixture.commands() if command["tool"] == "apt-get"])
+        self.assertEqual(fixture.reports(), [])
         fixture.assert_untouched(self)
 
     def test_report_filename_collision_preserves_previous_report(self):
