@@ -13,6 +13,24 @@ Linted by [#ShellCheck](https://github.com/koalaman/shellcheck)
 
 ---
 
+## Ubuntu packages
+
+The [OctoLeo package feed](https://get.vastdevelopmentmethod.com/assets/install.html?owner=octoleo)
+serves stable releases for Ubuntu 24.04 (Noble) and 26.04 (Resolute) on AMD64.
+From a trusted checkout, run the feed setup once. It verifies the registry key
+against [.github/vdm-apt-fingerprint](.github/vdm-apt-fingerprint) and configures APT's `Signed-By` keyring.
+
+```bash
+sudo bash scripts/configure-vdm-apt.sh
+sudo apt update
+apt-cache policy octobench
+sudo apt install octobench
+sudo apt install --only-upgrade octobench
+sudo apt remove octobench
+```
+
+Run `octobench` as your desktop user. Privileged inventory is included when sudo access is available.
+
 ## Run
 
 Open a terminal and paste this one line:
@@ -22,7 +40,12 @@ bash <(curl -fsSL "https://raw.githubusercontent.com/octoleo/octobench/refs/head
 ```
 
 Run it as your normal desktop user. Enter your sudo password when asked, then
-let the benchmark finish. Missing benchmark dependencies are installed automatically.
+let the benchmark finish. The APT package installs the tools it needs. Before
+running the standalone script, install them explicitly.
+
+```bash
+sudo apt install jq sysbench fio openssl pciutils usbutils dmidecode lm-sensors rsync xdg-user-dirs util-linux coreutils
+```
 Progress appears in the terminal, and the final message tells you where the result is.
 Allow approximately 10–20 minutes, with additional time for each drive tested.
 
@@ -78,8 +101,7 @@ Octobench uses generated data in temporary test directories and removes it when
 finished. Existing user files are preserved. The script runs directly from the
 one-line command and is not installed as a permanent program.
 
-Dependencies installed through apt remain available afterwards. Octobench does
-not change power profiles, CPU governors, or other performance settings. It does
+Octobench does not change power profiles, CPU governors, or other performance settings. It does
 not upload results. Hardware details and filesystem paths are included in the
 JSON, so review it before sharing publicly.
 
